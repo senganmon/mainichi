@@ -170,14 +170,15 @@
       gap: 8px;
       margin-top: 6px;
       margin-bottom: 10px;
+      min-height: 4px;
     }
     .btn-recipe {
       flex: 1;
       display: inline-block;
       text-align: center;
-      padding: 8px 6px;
+      padding: 10px 6px;
       border-radius: 6px;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       font-weight: bold;
       text-decoration: none;
       color: #fff;
@@ -215,11 +216,15 @@
     }
     .field-label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
+      font-weight: bold;
       color: #333;
       margin-top: 10px;
     }
-    .field-label input { margin-top: 4px; }
+    .field-label input {
+      margin-top: 4px;
+      font-weight: normal;
+    }
     .badge-warn {
       display: inline-block;
       background: #ffebee;
@@ -333,13 +338,13 @@
     <div class="card">
       <h2>🍽️ 今日はこれが食べたい！</h2>
       <label class="field-label" style="margin-top: 0;">
-        お昼に食べたいもの
+        昼食
         <input type="text" id="meal-lunch" placeholder="例：おにぎり、うどん">
       </label>
       <div id="lunch-recipe-links" class="recipe-links"></div>
 
       <label class="field-label">
-        夜に食べたいもの
+        夕食
         <input type="text" id="meal-dinner" placeholder="例：焼き魚、カレー">
       </label>
       <div id="dinner-recipe-links" class="recipe-links"></div>
