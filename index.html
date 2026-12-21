@@ -163,8 +163,8 @@
       font-weight: bold;
       font-size: 0.98rem;
     }
-    .btn-google { background: #00796b; }
-    .btn-yahoo { background: #e6002d; }
+    .btn-navitime { background: #00796b; }
+    .btn-google { background: #1976d2; }
 
     details {
       background: #f9fbfa;
@@ -228,34 +228,26 @@
       </div>
     </div>
 
-    <!-- 今すぐ出るなら（ルート検索） -->
+    <!-- 最寄りバス停の時刻表 -->
     <div class="card">
-      <h2>🚌 今すぐ出るなら（ルート検索）</h2>
-      <p id="route-summary" class="muted">設定された自宅・バス停・目的地への最新ルートを開きます。</p>
+      <h2>🚌 最寄りバス停の時刻表</h2>
+      <p id="busstop-summary" class="muted">登録したバス停の最新時刻表をワンタップで開きます。</p>
       <div style="display: flex; flex-direction: column; gap: 10px;">
-        <a id="btn-google-route" class="btn-route btn-google" href="#" target="_blank" rel="noopener">
-          🗺️ Googleマップでルートを見る
+        <a id="btn-bus-navitime" class="btn-route btn-navitime" href="#" target="_blank" rel="noopener">
+          🕒 バス停の時刻表を見る（Google検索）
         </a>
-        <a id="btn-yahoo-route" class="btn-route btn-yahoo" href="#" target="_blank" rel="noopener">
-          🚃 Yahoo!乗換案内で調べる
+        <a id="btn-bus-googlemap" class="btn-route btn-google" href="#" target="_blank" rel="noopener">
+          🗺️ Googleマップで次のバスを見る
         </a>
       </div>
-      <details id="route-settings">
-        <summary>⚙️ 自宅・バス停・目的地を設定する</summary>
+      <details id="busstop-settings">
+        <summary>⚙️ 最寄りのバス停を登録する</summary>
         <label class="field-label">
-          自宅（または出発地）
-          <input id="input-home" type="text" placeholder="例：〇〇市〇〇町1-2-3">
+          バス停の名前
+          <input id="input-busstop" type="text" placeholder="例：富士見四丁目">
         </label>
-        <label class="field-label">
-          最寄りのバス停・駅（任意・経由に使う場合）
-          <input id="input-stop" type="text" placeholder="例：〇〇駅 / 〇〇バス停">
-        </label>
-        <label class="field-label">
-          目的地（職場・よく行く場所）
-          <input id="input-dest" type="text" placeholder="例：東京駅 / 〇〇病院">
-        </label>
-        <button class="btn" id="btn-save-route" type="button" style="width: 100%; margin-top: 12px;">
-          この設定を保存する
+        <button class="btn" id="btn-save-busstop" type="button" style="width: 100%; margin-top: 12px;">
+          このバス停を保存する
         </button>
       </details>
     </div>
@@ -326,7 +318,7 @@
   <script>
     const DAYS = ["日", "月", "火", "水", "木", "金", "土"];
     const STORAGE_KEY = "mainichi_app_data_v2";
-    const ROUTE_STORAGE_KEY = "mainichi_route_settings_v1";
+    const BUSSTOP_KEY = "mainichi_busstop_v1";
 
     function getTodayStr() {
       const d = new Date();
@@ -625,53 +617,35 @@
       alert("記録を保存しました。");
     });
 
-    function loadRouteSettings() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(ROUTE_STORAGE_KEY) || "{}");
-        return { home: saved.home || "", stop: saved.stop || "", dest: saved.dest || "" };
-      } catch (e) {
-        return { home: "", stop: "", dest: "" };
-      }
-    }
-    function updateRouteUI() {
-      const { home, stop, dest } = loadRouteSettings();
-      document.getElementById("input-home").value = home;
-      document.getElementById("input-stop").value = stop;
-      document.getElementById("input-dest").value = dest;
+    // 最寄りバス停の時刻表（バス停名だけ登録）
+    function updateBusstopUI() {
+      const stop = (localStorage.getItem(BUSSTOP_KEY) || "").trim();
+      const input = document.getElementById("input-busstop");
+      const summary = document.getElementById("busstop-summary");
+      const btnSearch = document.getElementById("btn-bus-navitime");
+      const btnMap = document.getElementById("btn-bus-googlemap");
+      const details = document.getElementById("busstop-settings");
 
-      const summary = document.getElementById("route-summary");
-      const btnGoogle = document.getElementById("btn-google-route");
-      const btnYahoo = document.getElementById("btn-yahoo-route");
-      const details = document.getElementById("route-settings");
-      const origin = home || stop;
+      input.value = stop;
 
-      if (!origin || !dest) {
-        summary.textContent = "下の「⚙️ 自宅・バス停・目的地を設定する」から登録してください。";
-        btnGoogle.href = "https://www.google.com/maps/";
-        btnYahoo.href = "https://transit.yahoo.co.jp/";
+      if (!stop) {
+        summary.textContent = "下の「⚙️ 最寄りのバス停を登録する」から名前を1つ登録してください。";
+        btnSearch.href = "https://www.google.com/search?q=" + encodeURIComponent("バス停 時刻表");
+        btnMap.href = "https://www.google.com/maps/search/" + encodeURIComponent("バス停");
         details.open = true;
         return;
       }
 
-      summary.textContent = `出発：${origin}${stop && home ? `（最寄り：${stop}）` : ""} → 到着：${dest}`;
-
-      let googleUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=transit`;
-      if (home && stop) googleUrl += `&waypoints=${encodeURIComponent(stop)}`;
-      btnGoogle.href = googleUrl;
-
-      let yahooUrl = `https://transit.yahoo.co.jp/search/result?from=${encodeURIComponent(origin)}&to=${encodeURIComponent(dest)}`;
-      if (home && stop) yahooUrl += `&via=${encodeURIComponent(stop)}`;
-      btnYahoo.href = yahooUrl;
+      summary.textContent = `登録中のバス停：${stop}`;
+      btnSearch.href = "https://www.google.com/search?q=" + encodeURIComponent(`${stop} バス停 時刻表`);
+      btnMap.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${stop} バス停`);
     }
-    document.getElementById("btn-save-route").addEventListener("click", () => {
-      const settings = {
-        home: document.getElementById("input-home").value.trim(),
-        stop: document.getElementById("input-stop").value.trim(),
-        dest: document.getElementById("input-dest").value.trim()
-      };
-      localStorage.setItem(ROUTE_STORAGE_KEY, JSON.stringify(settings));
-      updateRouteUI();
-      document.getElementById("route-settings").open = false;
+
+    document.getElementById("btn-save-busstop").addEventListener("click", () => {
+      const val = document.getElementById("input-busstop").value.trim();
+      localStorage.setItem(BUSSTOP_KEY, val);
+      updateBusstopUI();
+      document.getElementById("busstop-settings").open = false;
     });
 
     function escapeHtml(str) {
@@ -681,7 +655,7 @@
     }
 
     renderAll();
-    updateRouteUI();
+    updateBusstopUI();
   </script>
 </body>
 </html>
