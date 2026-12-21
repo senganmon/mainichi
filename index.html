@@ -163,7 +163,6 @@
       font-weight: bold;
       font-size: 0.98rem;
     }
-    .btn-navitime { background: #00796b; }
     .btn-google { background: #1976d2; }
 
     details {
@@ -232,14 +231,9 @@
     <div class="card">
       <h2>🚌 最寄りバス停の時刻表</h2>
       <p id="busstop-summary" class="muted">登録したバス停の最新時刻表をワンタップで開きます。</p>
-      <div style="display: flex; flex-direction: column; gap: 10px;">
-        <a id="btn-bus-navitime" class="btn-route btn-navitime" href="#" target="_blank" rel="noopener">
-          🕒 バス停の時刻表を見る（Google検索）
-        </a>
-        <a id="btn-bus-googlemap" class="btn-route btn-google" href="#" target="_blank" rel="noopener">
-          🗺️ Googleマップで次のバスを見る
-        </a>
-      </div>
+      <a id="btn-bus-googlemap" class="btn-route btn-google" href="#" target="_blank" rel="noopener">
+        🗺️ Googleマップで次のバスを見る
+      </a>
       <details id="busstop-settings">
         <summary>⚙️ 最寄りのバス停を登録する</summary>
         <label class="field-label">
@@ -291,26 +285,34 @@
       </details>
     </div>
 
-    <!-- 起床時間・昨日のごはん -->
+    <!-- 起床時間 -->
     <div class="card">
-      <h2>☀️ 起床時間・昨日のごはん</h2>
-      <label class="field-label">
+      <h2>☀️ 起床時間</h2>
+      <label class="field-label" style="margin-top: 0;">
         今朝の起床時間（目標・メモ）
         <div class="row" style="margin-top: 4px;">
           <input type="time" id="wake-time" style="width: 130px;">
           <input type="text" id="wake-memo" placeholder="例：よく眠れた">
         </div>
       </label>
-      <label class="field-label">
-        昨日のお昼ごはん
-        <input type="text" id="meal-lunch" placeholder="例：おにぎり、味噌汁">
+      <button class="btn" id="wake-save" type="button" style="width: 100%; margin-top: 6px;">
+        起床時間を保存する
+      </button>
+    </div>
+
+    <!-- 今日はこれが食べたい！ -->
+    <div class="card">
+      <h2>🍽️ 今日はこれが食べたい！</h2>
+      <label class="field-label" style="margin-top: 0;">
+        お昼に食べたいもの
+        <input type="text" id="meal-lunch" placeholder="例：おにぎり、うどん">
       </label>
       <label class="field-label">
-        昨日の夜ごはん
-        <input type="text" id="meal-dinner" placeholder="例：焼き魚、サラダ">
+        夜に食べたいもの
+        <input type="text" id="meal-dinner" placeholder="例：焼き魚、カレー">
       </label>
-      <button class="btn" id="daily-note-save" type="button" style="width: 100%; margin-top: 10px;">
-        記録を保存する
+      <button class="btn" id="meal-save" type="button" style="width: 100%; margin-top: 10px;">
+        食べたいものを保存する
       </button>
     </div>
   </div>
@@ -606,15 +608,17 @@
       document.getElementById("meal-lunch").value = state.daily.lunch || "";
       document.getElementById("meal-dinner").value = state.daily.dinner || "";
     }
-    document.getElementById("daily-note-save").addEventListener("click", () => {
-      state.daily = {
-        wakeTime: document.getElementById("wake-time").value,
-        wakeMemo: document.getElementById("wake-memo").value.trim(),
-        lunch: document.getElementById("meal-lunch").value.trim(),
-        dinner: document.getElementById("meal-dinner").value.trim()
-      };
+    document.getElementById("wake-save").addEventListener("click", () => {
+      state.daily.wakeTime = document.getElementById("wake-time").value;
+      state.daily.wakeMemo = document.getElementById("wake-memo").value.trim();
       saveData(state);
-      alert("記録を保存しました。");
+      alert("起床時間を保存しました。");
+    });
+    document.getElementById("meal-save").addEventListener("click", () => {
+      state.daily.lunch = document.getElementById("meal-lunch").value.trim();
+      state.daily.dinner = document.getElementById("meal-dinner").value.trim();
+      saveData(state);
+      alert("食べたいものを保存しました。");
     });
 
     // 最寄りバス停の時刻表（バス停名だけ登録）
@@ -622,7 +626,6 @@
       const stop = (localStorage.getItem(BUSSTOP_KEY) || "").trim();
       const input = document.getElementById("input-busstop");
       const summary = document.getElementById("busstop-summary");
-      const btnSearch = document.getElementById("btn-bus-navitime");
       const btnMap = document.getElementById("btn-bus-googlemap");
       const details = document.getElementById("busstop-settings");
 
@@ -630,14 +633,12 @@
 
       if (!stop) {
         summary.textContent = "下の「⚙️ 最寄りのバス停を登録する」から名前を1つ登録してください。";
-        btnSearch.href = "https://www.google.com/search?q=" + encodeURIComponent("バス停 時刻表");
         btnMap.href = "https://www.google.com/maps/search/" + encodeURIComponent("バス停");
         details.open = true;
         return;
       }
 
       summary.textContent = `登録中のバス停：${stop}`;
-      btnSearch.href = "https://www.google.com/search?q=" + encodeURIComponent(`${stop} バス停 時刻表`);
       btnMap.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${stop} バス停`);
     }
 
