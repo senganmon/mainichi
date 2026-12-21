@@ -164,6 +164,7 @@
       font-size: 0.98rem;
     }
     .btn-google { background: #1976d2; }
+    .btn-weather { background: #0288d1; }
 
     .recipe-links {
       display: flex;
@@ -253,9 +254,55 @@
       <div id="summary-list"></div>
     </div>
 
+    <!-- 今日の天気・気温 -->
+    <div class="card">
+      <h2>☀️ 今日の天気・気温</h2>
+      <p id="weather-summary" class="muted">登録した地域の今日の天気と気温をワンタップで確認します。</p>
+      <a id="btn-weather-link" class="btn-route btn-weather" href="#" target="_blank" rel="noopener">
+        🌤️ 今日の天気・気温を見る
+      </a>
+      <details id="weather-settings">
+        <summary>⚙️ 地域を設定する</summary>
+        <label class="field-label">
+          地域名（市区町村など）
+          <input id="input-weather-area" type="text" placeholder="例：浦安市">
+        </label>
+        <button class="btn" id="btn-save-weather" type="button" style="width: 100%; margin-top: 12px;">
+          この地域を保存する
+        </button>
+      </details>
+    </div>
+
+    <!-- 出かける前のワンタップ確認 -->
+    <div class="card">
+      <h2>🚪 出かける前チェック</h2>
+      <p class="muted">日付が変わるとチェックは自動でリセットされます。</p>
+      <div id="outing-list"></div>
+      <details>
+        <summary>⚙️ チェック項目を追加・管理する</summary>
+        <div class="row" style="margin-top: 10px;">
+          <input type="text" id="outing-input" placeholder="例：エアコンを消した">
+          <button class="btn" id="outing-add" type="button">追加</button>
+        </div>
+      </details>
+    </div>
+
+    <!-- お買い物リスト -->
+    <div class="card">
+      <h2>🛒 お買い物リスト</h2>
+      <div id="shop-list"></div>
+      <div class="row" style="margin-top: 10px;">
+        <input type="text" id="shop-input" placeholder="例：牛乳、卵、洗剤">
+        <button class="btn" id="shop-add" type="button">追加</button>
+      </div>
+      <button class="btn-outline" id="shop-clear-done" type="button" style="width: 100%; margin-top: 4px; padding: 9px;">
+        チェック済みをまとめて消す
+      </button>
+    </div>
+
     <div class="card">
       <h2>📝 今日のちょっとメモ</h2>
-      <p class="muted">手帳に書くほどでもない用事（例：クリーニング、牛乳を買う）</p>
+      <p class="muted">手帳に書くほどでもない用事（例：クリーニング、郵便局）</p>
       <div id="memo-list"></div>
       <div class="row" style="margin-top: 10px;">
         <input type="text" id="memo-input" placeholder="例：郵便局に行く">
@@ -359,15 +406,27 @@
     const DAYS = ["日", "月", "火", "水", "木", "金", "土"];
     const STORAGE_KEY = "mainichi_app_data_v2";
     const BUSSTOP_KEY = "mainichi_busstop_v1";
+    const WEATHER_KEY = "mainichi_weather_area_v1";
 
     function getTodayStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
+    function defaultOuting() {
+      return [
+        { id: 1, text: "戸締まり・鍵", done: false },
+        { id: 2, text: "火元・エアコン", done: false },
+        { id: 3, text: "スマホ・財布", done: false },
+        { id: 4, text: "充電器・家の鍵", done: false }
+      ];
+    }
+
     function defaultData() {
       return {
         lastDate: getTodayStr(),
+        outing: defaultOuting(),
+        shop: [],
         memos: [{ id: 1, text: "牛乳と卵を買う", done: false }],
         meds: [
           { id: 1, time: "08:00", name: "食後のくすり（朝）", done: false },
@@ -398,10 +457,13 @@
       }
       if (!data) data = defaultData();
       if (!data.daily) data.daily = defaultData().daily;
+      if (!Array.isArray(data.outing)) data.outing = defaultOuting();
+      if (!Array.isArray(data.shop)) data.shop = [];
 
       const today = getTodayStr();
       if (data.lastDate !== today) {
         data.meds = (data.meds || []).map(m => ({ ...m, done: false }));
+        data.outing = (data.outing || []).map(o => ({ ...o, done: false }));
         data.lastDate = today;
         saveData(data);
       }
@@ -481,6 +543,8 @@
 
     function renderAll() {
       renderSummary();
+      renderOuting();
+      renderShop();
       renderMemos();
       renderMeds();
       renderTrash();
@@ -499,6 +563,11 @@
 
       if (state.daily.alarmOn && state.daily.wakeTime) {
         items.push(`⏰ 明日の起床アラーム：${state.daily.wakeTime}${state.daily.wakeMemo ? "（" + state.daily.wakeMemo + "）" : ""}`);
+      }
+
+      const pendingShop = state.shop.filter(s => !s.done).length;
+      if (pendingShop > 0) {
+        items.push(`🛒 お買い物リスト：残り ${pendingShop} 件`);
       }
 
       const pendingMeds = state.meds.filter(m => !m.done);
@@ -527,6 +596,80 @@
         el.innerHTML = items.map(t => `<div class="summary-item">${escapeHtml(t)}</div>`).join("");
       }
     }
+
+    // 出かける前チェック
+    function renderOuting() {
+      const el = document.getElementById("outing-list");
+      if (state.outing.length === 0) {
+        el.innerHTML = `<p class="muted">チェック項目はありません。</p>`;
+        return;
+      }
+      el.innerHTML = state.outing.map(o => `
+        <div class="list-item">
+          <label class="list-label ${o.done ? "done" : ""}">
+            <input type="checkbox" ${o.done ? "checked" : ""} onchange="toggleOuting(${o.id})">
+            <span>${escapeHtml(o.text)}</span>
+          </label>
+          <button class="btn-danger" type="button" onclick="deleteOuting(${o.id})">削除</button>
+        </div>
+      `).join("");
+    }
+    window.toggleOuting = (id) => {
+      const o = state.outing.find(x => x.id === id);
+      if (o) o.done = !o.done;
+      saveData(state); renderAll();
+    };
+    window.deleteOuting = (id) => {
+      state.outing = state.outing.filter(x => x.id !== id);
+      saveData(state); renderAll();
+    };
+    document.getElementById("outing-add").addEventListener("click", () => {
+      const input = document.getElementById("outing-input");
+      const val = input.value.trim();
+      if (!val) return;
+      state.outing.push({ id: Date.now(), text: val, done: false });
+      input.value = "";
+      saveData(state); renderAll();
+    });
+
+    // お買い物リスト
+    function renderShop() {
+      const el = document.getElementById("shop-list");
+      if (state.shop.length === 0) {
+        el.innerHTML = `<p class="muted">買うものはありません。</p>`;
+        return;
+      }
+      el.innerHTML = state.shop.map(s => `
+        <div class="list-item">
+          <label class="list-label ${s.done ? "done" : ""}">
+            <input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleShop(${s.id})">
+            <span>${escapeHtml(s.text)}</span>
+          </label>
+          <button class="btn-outline" type="button" onclick="deleteShop(${s.id})">消す</button>
+        </div>
+      `).join("");
+    }
+    window.toggleShop = (id) => {
+      const s = state.shop.find(x => x.id === id);
+      if (s) s.done = !s.done;
+      saveData(state); renderAll();
+    };
+    window.deleteShop = (id) => {
+      state.shop = state.shop.filter(x => x.id !== id);
+      saveData(state); renderAll();
+    };
+    document.getElementById("shop-add").addEventListener("click", () => {
+      const input = document.getElementById("shop-input");
+      const val = input.value.trim();
+      if (!val) return;
+      state.shop.push({ id: Date.now(), text: val, done: false });
+      input.value = "";
+      saveData(state); renderAll();
+    });
+    document.getElementById("shop-clear-done").addEventListener("click", () => {
+      state.shop = state.shop.filter(s => !s.done);
+      saveData(state); renderAll();
+    });
 
     function renderMemos() {
       const el = document.getElementById("memo-list");
@@ -743,6 +886,33 @@
       renderRecipeLinks("dinner-recipe-links", e.target.value);
     });
 
+    // 今日の天気・気温
+    function updateWeatherUI() {
+      const area = (localStorage.getItem(WEATHER_KEY) || "").trim();
+      const input = document.getElementById("input-weather-area");
+      const summary = document.getElementById("weather-summary");
+      const btn = document.getElementById("btn-weather-link");
+      const details = document.getElementById("weather-settings");
+
+      input.value = area;
+
+      if (!area) {
+        summary.textContent = "下の「⚙️ 地域を設定する」から市区町村などを登録してください。";
+        btn.href = "https://www.google.com/search?q=" + encodeURIComponent("今日の天気 気温");
+        details.open = true;
+        return;
+      }
+
+      summary.textContent = `登録中の地域：${area}`;
+      btn.href = "https://www.google.com/search?q=" + encodeURIComponent(`${area} 今日の天気 気温`);
+    }
+    document.getElementById("btn-save-weather").addEventListener("click", () => {
+      const val = document.getElementById("input-weather-area").value.trim();
+      localStorage.setItem(WEATHER_KEY, val);
+      updateWeatherUI();
+      document.getElementById("weather-settings").open = false;
+    });
+
     function updateBusstopUI() {
       const stop = (localStorage.getItem(BUSSTOP_KEY) || "").trim();
       const input = document.getElementById("input-busstop");
@@ -777,6 +947,7 @@
     }
 
     renderAll();
+    updateWeatherUI();
     updateBusstopUI();
   </script>
 </body>
