@@ -165,6 +165,41 @@
     }
     .btn-google { background: #1976d2; }
 
+    .recipe-links {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+    .btn-recipe {
+      flex: 1;
+      display: inline-block;
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      text-decoration: none;
+      color: #fff;
+    }
+    .btn-recipe-web { background: #e65100; }
+    .btn-recipe-yt { background: #c62828; }
+
+    .alarm-box {
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .alarm-time-big {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #1b5e20;
+      margin-right: 6px;
+    }
+
     details {
       background: #f9fbfa;
       border: 1px solid var(--border);
@@ -199,24 +234,20 @@
 </head>
 <body>
   <div class="container">
-    <!-- ヘッダー -->
     <div class="header">
       <div class="date-text" id="today-date">--月--日（-）</div>
       <div class="clock-text" id="clock">--:--</div>
     </div>
 
-    <!-- 通知ボタン -->
     <button class="btn-notify" id="btn-notify" type="button">
       🔔 通知をオンにする（薬・起床・ゴミ・買い時）
     </button>
 
-    <!-- 今日やること（まとめ） -->
     <div class="card card-summary">
       <h2>📌 今日やること（まとめ）</h2>
       <div id="summary-list"></div>
     </div>
 
-    <!-- 今日のちょっとメモ -->
     <div class="card">
       <h2>📝 今日のちょっとメモ</h2>
       <p class="muted">手帳に書くほどでもない用事（例：クリーニング、牛乳を買う）</p>
@@ -227,7 +258,6 @@
       </div>
     </div>
 
-    <!-- 最寄りバス停の時刻表 -->
     <div class="card">
       <h2>🚌 最寄りバス停の時刻表</h2>
       <p id="busstop-summary" class="muted">登録したバス停の最新時刻表をワンタップで開きます。</p>
@@ -246,7 +276,6 @@
       </details>
     </div>
 
-    <!-- お薬チェック -->
     <div class="card">
       <h2>💊 今日のお薬</h2>
       <div id="med-list"></div>
@@ -260,7 +289,6 @@
       </details>
     </div>
 
-    <!-- ゴミの日 -->
     <div class="card">
       <h2>🗑️ ゴミの日（今日・明日）</h2>
       <div id="trash-display" style="font-size: 1rem; font-weight: bold;"></div>
@@ -271,7 +299,6 @@
       </details>
     </div>
 
-    <!-- 消耗品・買い時チェック -->
     <div class="card">
       <h2>🧴 消耗品・買い時チェック</h2>
       <p class="muted">購入日と使い切った日を記録すると、そろそろ買い時かお知らせします。</p>
@@ -285,33 +312,39 @@
       </details>
     </div>
 
-    <!-- 起床時間 -->
     <div class="card">
-      <h2>☀️ 起床時間</h2>
-      <label class="field-label" style="margin-top: 0;">
-        今朝の起床時間（目標・メモ）
-        <div class="row" style="margin-top: 4px;">
-          <input type="time" id="wake-time" style="width: 130px;">
-          <input type="text" id="wake-memo" placeholder="例：よく眠れた">
-        </div>
-      </label>
-      <button class="btn" id="wake-save" type="button" style="width: 100%; margin-top: 6px;">
-        起床時間を保存する
-      </button>
+      <h2>⏰ 明日の起床時間（アラーム）</h2>
+      <div class="alarm-box" id="alarm-status">
+        アラームはオフです
+      </div>
+      <div class="row">
+        <input type="time" id="wake-time" value="07:00" style="width: 130px;">
+        <input type="text" id="wake-memo" placeholder="例：ゴミ出しあり">
+      </div>
+      <div class="row" style="margin-bottom: 0;">
+        <button class="btn" id="alarm-save" type="button" style="flex: 1;">アラームをセット（保存）</button>
+        <button class="btn-outline" id="alarm-off" type="button" style="padding: 10px 12px;">オフ</button>
+      </div>
+      <p class="muted" style="margin-top: 8px; margin-bottom: 0; font-size: 0.78rem;">
+        ※iPhoneの仕様上、Webアプリから標準「時計」アプリは直接動かせないため、確実な目覚ましはiPhone標準の「時計」でもセットしておくと安心です。アプリを開いている間はこの画面で通知と音が鳴ります。
+      </p>
     </div>
 
-    <!-- 今日はこれが食べたい！ -->
     <div class="card">
       <h2>🍽️ 今日はこれが食べたい！</h2>
       <label class="field-label" style="margin-top: 0;">
         お昼に食べたいもの
         <input type="text" id="meal-lunch" placeholder="例：おにぎり、うどん">
       </label>
+      <div id="lunch-recipe-links" class="recipe-links"></div>
+
       <label class="field-label">
         夜に食べたいもの
         <input type="text" id="meal-dinner" placeholder="例：焼き魚、カレー">
       </label>
-      <button class="btn" id="meal-save" type="button" style="width: 100%; margin-top: 10px;">
+      <div id="dinner-recipe-links" class="recipe-links"></div>
+
+      <button class="btn" id="meal-save" type="button" style="width: 100%; margin-top: 6px;">
         食べたいものを保存する
       </button>
     </div>
@@ -347,7 +380,7 @@
         supplies: [
           { id: 1, name: "洗剤", lastBuy: "", avgDays: 30 }
         ],
-        daily: { wakeTime: "07:00", wakeMemo: "", lunch: "", dinner: "" }
+        daily: { wakeTime: "07:00", wakeMemo: "", alarmOn: false, lastAlarmDate: "", lunch: "", dinner: "" }
       };
     }
 
@@ -359,6 +392,7 @@
         data = null;
       }
       if (!data) data = defaultData();
+      if (!data.daily) data.daily = defaultData().daily;
 
       const today = getTodayStr();
       if (data.lastDate !== today) {
@@ -375,12 +409,46 @@
 
     let state = loadData();
 
+    function playAlarmSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 1500);
+      } catch (e) {}
+    }
+
+    function checkAlarm() {
+      if (!state.daily.alarmOn || !state.daily.wakeTime) return;
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const today = getTodayStr();
+      if (hhmm === state.daily.wakeTime && state.daily.lastAlarmDate !== today) {
+        state.daily.lastAlarmDate = today;
+        saveData(state);
+        playAlarmSound();
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("⏰ おはようございます！起床時間です", {
+            body: `${state.daily.wakeTime} ${state.daily.wakeMemo || ""}`
+          });
+        }
+        alert(`⏰ おはようございます！\n${state.daily.wakeTime} ${state.daily.wakeMemo || ""}`);
+      }
+    }
+
     function updateClock() {
       const now = new Date();
       document.getElementById("today-date").textContent =
         `${now.getMonth() + 1}月${now.getDate()}日（${DAYS[now.getDay()]}）`;
       document.getElementById("clock").textContent =
         `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      checkAlarm();
     }
     updateClock();
     setInterval(updateClock, 15000);
@@ -422,6 +490,10 @@
       const todayTrash = state.trash[day] || "なし";
       if (todayTrash && todayTrash !== "休み" && todayTrash !== "なし") {
         items.push(`🗑️ 今日は「${todayTrash}」の日`);
+      }
+
+      if (state.daily.alarmOn && state.daily.wakeTime) {
+        items.push(`⏰ 明日の起床アラーム：${state.daily.wakeTime}${state.daily.wakeMemo ? "（" + state.daily.wakeMemo + "）" : ""}`);
       }
 
       const pendingMeds = state.meds.filter(m => !m.done);
@@ -602,26 +674,70 @@
       saveData(state); renderAll();
     });
 
+    function renderRecipeLinks(containerId, menu) {
+      const el = document.getElementById(containerId);
+      const q = (menu || "").trim();
+      if (!q) {
+        el.innerHTML = "";
+        return;
+      }
+      const webUrl = "https://www.google.com/search?q=" + encodeURIComponent(q + " レシピ");
+      const ytUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " レシピ");
+      el.innerHTML = `
+        <a class="btn-recipe btn-recipe-web" href="${webUrl}" target="_blank" rel="noopener">📖 レシピを検索</a>
+        <a class="btn-recipe btn-recipe-yt" href="${ytUrl}" target="_blank" rel="noopener">▶️ 動画で見る</a>
+      `;
+    }
+
     function renderDaily() {
       document.getElementById("wake-time").value = state.daily.wakeTime || "07:00";
       document.getElementById("wake-memo").value = state.daily.wakeMemo || "";
       document.getElementById("meal-lunch").value = state.daily.lunch || "";
       document.getElementById("meal-dinner").value = state.daily.dinner || "";
+
+      const status = document.getElementById("alarm-status");
+      if (state.daily.alarmOn && state.daily.wakeTime) {
+        status.style.background = "#e8f5e9";
+        status.style.borderColor = "#a5d6a7";
+        status.innerHTML = `<span class="alarm-time-big">${escapeHtml(state.daily.wakeTime)}</span> セット中 ${state.daily.wakeMemo ? "（" + escapeHtml(state.daily.wakeMemo) + "）" : ""}`;
+      } else {
+        status.style.background = "#f5f5f5";
+        status.style.borderColor = "#ddd";
+        status.textContent = "アラームはオフです";
+      }
+
+      renderRecipeLinks("lunch-recipe-links", state.daily.lunch);
+      renderRecipeLinks("dinner-recipe-links", state.daily.dinner);
     }
-    document.getElementById("wake-save").addEventListener("click", () => {
-      state.daily.wakeTime = document.getElementById("wake-time").value;
+
+    document.getElementById("alarm-save").addEventListener("click", () => {
+      state.daily.wakeTime = document.getElementById("wake-time").value || "07:00";
       state.daily.wakeMemo = document.getElementById("wake-memo").value.trim();
+      state.daily.alarmOn = true;
+      state.daily.lastAlarmDate = "";
       saveData(state);
-      alert("起床時間を保存しました。");
+      renderAll();
+      alert(`明日の起床アラームを ${state.daily.wakeTime} にセットしました。`);
     });
+    document.getElementById("alarm-off").addEventListener("click", () => {
+      state.daily.alarmOn = false;
+      saveData(state);
+      renderAll();
+    });
+
     document.getElementById("meal-save").addEventListener("click", () => {
       state.daily.lunch = document.getElementById("meal-lunch").value.trim();
       state.daily.dinner = document.getElementById("meal-dinner").value.trim();
       saveData(state);
-      alert("食べたいものを保存しました。");
+      renderDaily();
+    });
+    document.getElementById("meal-lunch").addEventListener("input", (e) => {
+      renderRecipeLinks("lunch-recipe-links", e.target.value);
+    });
+    document.getElementById("meal-dinner").addEventListener("input", (e) => {
+      renderRecipeLinks("dinner-recipe-links", e.target.value);
     });
 
-    // 最寄りバス停の時刻表（バス停名だけ登録）
     function updateBusstopUI() {
       const stop = (localStorage.getItem(BUSSTOP_KEY) || "").trim();
       const input = document.getElementById("input-busstop");
