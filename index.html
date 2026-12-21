@@ -86,6 +86,26 @@
     }
     .summary-item:last-child { margin-bottom: 0; }
 
+    .weather-box {
+      background: #e1f5fe;
+      border: 1px solid #81d4fa;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .weather-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .weather-icon { font-size: 2.2rem; line-height: 1; }
+    .weather-temp { font-size: 1.7rem; font-weight: bold; color: #01579b; line-height: 1.1; }
+    .weather-desc { font-size: 0.95rem; font-weight: bold; color: #0277bd; }
+    .weather-sub { font-size: 0.82rem; color: #333; margin-top: 2px; }
+
     .row {
       display: flex;
       gap: 8px;
@@ -164,7 +184,6 @@
       font-size: 0.98rem;
     }
     .btn-google { background: #1976d2; }
-    .btn-weather { background: #0288d1; }
 
     .recipe-links {
       display: flex;
@@ -254,13 +273,16 @@
       <div id="summary-list"></div>
     </div>
 
-    <!-- 今日の天気・気温 -->
+    <!-- 今日の天気・気温（そのまま表示） -->
     <div class="card">
       <h2>☀️ 今日の天気・気温</h2>
-      <p id="weather-summary" class="muted">登録した地域の今日の天気と気温をワンタップで確認します。</p>
-      <a id="btn-weather-link" class="btn-route btn-weather" href="#" target="_blank" rel="noopener">
-        🌤️ 今日の天気・気温を見る
-      </a>
+      <div class="weather-box" id="weather-display">
+        <div>
+          <div class="weather-desc" id="weather-area-label">読み込み中...</div>
+          <div class="weather-sub" id="weather-sub">設定した地域の天気を取得しています</div>
+        </div>
+        <button class="btn-outline" id="btn-refresh-weather" type="button">更新</button>
+      </div>
       <details id="weather-settings">
         <summary>⚙️ 地域を設定する</summary>
         <label class="field-label">
@@ -268,7 +290,7 @@
           <input id="input-weather-area" type="text" placeholder="例：浦安市">
         </label>
         <button class="btn" id="btn-save-weather" type="button" style="width: 100%; margin-top: 12px;">
-          この地域を保存する
+          この地域を保存して表示する
         </button>
       </details>
     </div>
@@ -886,31 +908,89 @@
       renderRecipeLinks("dinner-recipe-links", e.target.value);
     });
 
-    // 今日の天気・気温
-    function updateWeatherUI() {
-      const area = (localStorage.getItem(WEATHER_KEY) || "").trim();
-      const input = document.getElementById("input-weather-area");
-      const summary = document.getElementById("weather-summary");
-      const btn = document.getElementById("btn-weather-link");
-      const details = document.getElementById("weather-settings");
+    // 今日の天気・気温（Open-Meteoでアプリ内に直接表示）
+    function weatherCodeToInfo(code) {
+      if (code === 0) return { icon: "☀️", text: "快晴" };
+      if (code === 1) return { icon: "🌤️", text: "晴れ" };
+      if (code === 2) return { icon: "⛅", text: "一部くもり" };
+      if (code === 3) return { icon: "☁️", text: "くもり" };
+      if (code === 45 || code === 48) return { icon: "🌫️", text: "霧" };
+      if (code >= 51 && code <= 57) return { icon: "🌦️", text: "霧雨" };
+      if (code >= 61 && code <= 67) return { icon: "🌧️", text: "雨" };
+      if (code >= 71 && code <= 77) return { icon: "❄️", text: "雪" };
+      if (code >= 80 && code <= 82) return { icon: "🌧️", text: "にわか雨" };
+      if (code >= 85 && code <= 86) return { icon: "🌨️", text: "にわか雪" };
+      if (code >= 95) return { icon: "⛈️", text: "雷雨" };
+      return { icon: "🌡️", text: "天気" };
+    }
 
+    async function fetchAndRenderWeather() {
+      const area = (localStorage.getItem(WEATHER_KEY) || "浦安市").trim();
+      const input = document.getElementById("input-weather-area");
+      const box = document.getElementById("weather-display");
       input.value = area;
 
-      if (!area) {
-        summary.textContent = "下の「⚙️ 地域を設定する」から市区町村などを登録してください。";
-        btn.href = "https://www.google.com/search?q=" + encodeURIComponent("今日の天気 気温");
-        details.open = true;
-        return;
-      }
+      box.innerHTML = `
+        <div>
+          <div class="weather-desc">${escapeHtml(area)} の天気を取得中...</div>
+          <div class="weather-sub">少々お待ちください</div>
+        </div>
+        <button class="btn-outline" id="btn-refresh-weather" type="button">更新</button>
+      `;
+      document.getElementById("btn-refresh-weather").addEventListener("click", fetchAndRenderWeather);
 
-      summary.textContent = `登録中の地域：${area}`;
-      btn.href = "https://www.google.com/search?q=" + encodeURIComponent(`${area} 今日の天気 気温`);
+      try {
+        // 1. 地域名から緯度・経度を取得
+        const geoRes = await fetch(
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(area)}&count=1&language=ja&format=json`
+        );
+        const geoData = await geoRes.json();
+        if (!geoData.results || geoData.results.length === 0) {
+          throw new Error("地域が見つかりませんでした");
+        }
+        const loc = geoData.results[0];
+
+        // 2. 現在の天気・気温と今日の最高/最低気温を取得
+        const wRes = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=1`
+        );
+        const wData = await wRes.json();
+        const curTemp = Math.round(wData.current.temperature_2m);
+        const wInfo = weatherCodeToInfo(wData.current.weather_code);
+        const tMax = Math.round(wData.daily.temperature_2m_max[0]);
+        const tMin = Math.round(wData.daily.temperature_2m_min[0]);
+        const pop = wData.daily.precipitation_probability_max[0];
+
+        box.innerHTML = `
+          <div class="weather-main">
+            <div class="weather-icon">${wInfo.icon}</div>
+            <div>
+              <div class="weather-temp">${curTemp}℃</div>
+              <div class="weather-desc">${escapeHtml(loc.name)}・${wInfo.text}</div>
+              <div class="weather-sub">最高 ${tMax}℃ ／ 最低 ${tMin}℃ ／ 降水 ${pop}%</div>
+            </div>
+          </div>
+          <button class="btn-outline" id="btn-refresh-weather" type="button">更新</button>
+        `;
+        document.getElementById("btn-refresh-weather").addEventListener("click", fetchAndRenderWeather);
+      } catch (e) {
+        box.innerHTML = `
+          <div>
+            <div class="weather-desc" style="color:#c62828;">取得できませんでした</div>
+            <div class="weather-sub">地域名（例：浦安市、東京）を確認してください</div>
+          </div>
+          <button class="btn-outline" id="btn-refresh-weather" type="button">更新</button>
+        `;
+        document.getElementById("btn-refresh-weather").addEventListener("click", fetchAndRenderWeather);
+      }
     }
+
     document.getElementById("btn-save-weather").addEventListener("click", () => {
       const val = document.getElementById("input-weather-area").value.trim();
+      if (!val) return;
       localStorage.setItem(WEATHER_KEY, val);
-      updateWeatherUI();
       document.getElementById("weather-settings").open = false;
+      fetchAndRenderWeather();
     });
 
     function updateBusstopUI() {
@@ -947,7 +1027,7 @@
     }
 
     renderAll();
-    updateWeatherUI();
+    fetchAndRenderWeather();
     updateBusstopUI();
   </script>
 </body>
