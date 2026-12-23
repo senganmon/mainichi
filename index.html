@@ -86,6 +86,47 @@
     }
     .summary-item:last-child { margin-bottom: 0; }
 
+    .weather-box {
+      background: #e1f5fe;
+      border: 1px solid #81d4fa;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .weather-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .weather-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .weather-icon { font-size: 2.2rem; line-height: 1; }
+    .weather-desc { font-size: 1rem; font-weight: bold; color: #01579b; }
+    .weather-sub { font-size: 0.84rem; color: #333; margin-top: 2px; }
+
+    .weather-hourly {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .weather-hour-item {
+      flex: 0 0 64px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #b3e5fc;
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .wh-time { font-size: 0.78rem; color: #0277bd; font-weight: bold; }
+    .wh-icon { font-size: 1.35rem; margin: 2px 0; line-height: 1.2; }
+    .wh-temp { font-size: 0.88rem; font-weight: bold; color: #1a1a1a; }
+
     .row {
       display: flex;
       gap: 8px;
@@ -164,7 +205,6 @@
       font-size: 0.98rem;
     }
     .btn-google { background: #1976d2; }
-    .btn-weather { background: #0288d1; }
 
     .recipe-links {
       display: flex;
@@ -226,16 +266,6 @@
       margin-top: 4px;
       font-weight: normal;
     }
-    .badge-warn {
-      display: inline-block;
-      background: #ffebee;
-      color: var(--danger);
-      font-size: 0.78rem;
-      font-weight: bold;
-      padding: 2px 6px;
-      border-radius: 4px;
-      margin-left: 6px;
-    }
   </style>
 </head>
 <body>
@@ -246,7 +276,7 @@
     </div>
 
     <button class="btn-notify" id="btn-notify" type="button">
-      🔔 通知をオンにする（薬・起床・ゴミ・買い時）
+      🔔 通知をオンにする（薬・起床・ゴミ）
     </button>
 
     <div class="card card-summary">
@@ -254,13 +284,18 @@
       <div id="summary-list"></div>
     </div>
 
-    <!-- 今日の天気・気温 -->
+    <!-- 今日の天気・気温（1日の天気） -->
     <div class="card">
-      <h2>☀️ 今日の天気・気温</h2>
-      <p id="weather-summary" class="muted">登録した地域の今日の天気と気温をワンタップで確認します。</p>
-      <a id="btn-weather-link" class="btn-route btn-weather" href="#" target="_blank" rel="noopener">
-        🌤️ 今日の天気・気温を見る
-      </a>
+      <h2>☀️ 今日の天気（1日）</h2>
+      <div class="weather-box" id="weather-display">
+        <div class="weather-top">
+          <div>
+            <div class="weather-desc">読み込み中...</div>
+            <div class="weather-sub">1日の天気を取得しています</div>
+          </div>
+          <button class="btn-outline" id="btn-refresh-weather" type="button">更新</button>
+        </div>
+      </div>
       <details id="weather-settings">
         <summary>⚙️ 地域を設定する</summary>
         <label class="field-label">
@@ -268,7 +303,7 @@
           <input id="input-weather-area" type="text" placeholder="例：浦安市">
         </label>
         <button class="btn" id="btn-save-weather" type="button" style="width: 100%; margin-top: 12px;">
-          この地域を保存する
+          この地域を保存して表示する
         </button>
       </details>
     </div>
@@ -352,19 +387,6 @@
     </div>
 
     <div class="card">
-      <h2>🧴 消耗品・買い時チェック</h2>
-      <p class="muted">購入日と使い切った日を記録すると、そろそろ買い時かお知らせします。</p>
-      <div id="supply-list"></div>
-      <details>
-        <summary>⚙️ 消耗品を追加する</summary>
-        <div class="row" style="margin-top: 10px;">
-          <input type="text" id="supply-name" placeholder="例：トイレットペーパー">
-          <button class="btn" id="supply-add" type="button">追加</button>
-        </div>
-      </details>
-    </div>
-
-    <div class="card">
       <h2>⏰ 明日の起床時間（アラーム）</h2>
       <div class="alarm-box" id="alarm-status">
         アラームはオフです
@@ -441,9 +463,6 @@
           5: "資源ごみ",
           6: "休み"
         },
-        supplies: [
-          { id: 1, name: "洗剤", lastBuy: "", avgDays: 30 }
-        ],
         daily: { wakeTime: "07:00", wakeMemo: "", alarmOn: false, lastAlarmDate: "", lunch: "", dinner: "" }
       };
     }
@@ -548,7 +567,6 @@
       renderMemos();
       renderMeds();
       renderTrash();
-      renderSupplies();
       renderDaily();
     }
 
@@ -575,16 +593,6 @@
         const text = pendingMeds.map(m => `${m.time} ${m.name}`).join(" ／ ");
         items.push(`💊 残りのお薬：${text}`);
       }
-
-      const nowMs = Date.now();
-      state.supplies.forEach(s => {
-        if (s.lastBuy && s.avgDays) {
-          const passed = Math.floor((nowMs - new Date(s.lastBuy).getTime()) / 86400000);
-          if (passed >= s.avgDays - 3) {
-            items.push(`🧴 買い時かも：${s.name}（購入から${passed}日）`);
-          }
-        }
-      });
 
       state.memos.filter(m => !m.done).forEach(m => {
         items.push(`📝 ${m.text}`);
@@ -763,65 +771,6 @@
       alert("ゴミの日を保存しました。");
     });
 
-    function renderSupplies() {
-      const el = document.getElementById("supply-list");
-      if (state.supplies.length === 0) {
-        el.innerHTML = `<p class="muted">消耗品は登録されていません。</p>`;
-        return;
-      }
-      const nowMs = Date.now();
-      el.innerHTML = state.supplies.map(s => {
-        let info = "未購入";
-        let warn = "";
-        if (s.lastBuy) {
-          const passed = Math.floor((nowMs - new Date(s.lastBuy).getTime()) / 86400000);
-          info = `前回：${s.lastBuy}（${passed}日経過・目安${s.avgDays || 30}日）`;
-          if (passed >= (s.avgDays || 30) - 3) {
-            warn = `<span class="badge-warn">買い時</span>`;
-          }
-        }
-        return `
-          <div class="list-item" style="flex-direction: column; align-items: flex-start; gap: 6px;">
-            <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
-              <strong>${escapeHtml(s.name)}${warn}</strong>
-              <button class="btn-danger" type="button" onclick="deleteSupply(${s.id})">削除</button>
-            </div>
-            <div class="muted" style="margin: 0;">${info}</div>
-            <div class="row" style="margin: 0;">
-              <button class="btn-outline" type="button" onclick="buySupply(${s.id})">今日買った</button>
-              <button class="btn-outline" type="button" onclick="emptySupply(${s.id})">使い切った</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-    window.buySupply = (id) => {
-      const s = state.supplies.find(x => x.id === id);
-      if (s) s.lastBuy = getTodayStr();
-      saveData(state); renderAll();
-    };
-    window.emptySupply = (id) => {
-      const s = state.supplies.find(x => x.id === id);
-      if (s && s.lastBuy) {
-        const diff = Math.max(1, Math.floor((Date.now() - new Date(s.lastBuy).getTime()) / 86400000));
-        s.avgDays = Math.round(((s.avgDays || diff) + diff) / 2);
-        s.lastBuy = "";
-      }
-      saveData(state); renderAll();
-    };
-    window.deleteSupply = (id) => {
-      state.supplies = state.supplies.filter(x => x.id !== id);
-      saveData(state); renderAll();
-    };
-    document.getElementById("supply-add").addEventListener("click", () => {
-      const input = document.getElementById("supply-name");
-      const val = input.value.trim();
-      if (!val) return;
-      state.supplies.push({ id: Date.now(), name: val, lastBuy: "", avgDays: 30 });
-      input.value = "";
-      saveData(state); renderAll();
-    });
-
     function renderRecipeLinks(containerId, menu) {
       const el = document.getElementById(containerId);
       const q = (menu || "").trim();
@@ -886,31 +835,106 @@
       renderRecipeLinks("dinner-recipe-links", e.target.value);
     });
 
-    // 今日の天気・気温
-    function updateWeatherUI() {
-      const area = (localStorage.getItem(WEATHER_KEY) || "").trim();
-      const input = document.getElementById("input-weather-area");
-      const summary = document.getElementById("weather-summary");
-      const btn = document.getElementById("btn-weather-link");
-      const details = document.getElementById("weather-settings");
+    // 今日の天気（1日の天気・気温をOpen-Meteoで直接表示）
+    function weatherCodeToInfo(code) {
+      if (code === 0) return { icon: "☀️", text: "快晴" };
+      if (code === 1) return { icon: "🌤️", text: "晴れ" };
+      if (code === 2) return { icon: "⛅", text: "一部くもり" };
+      if (code === 3) return { icon: "☁️", text: "くもり" };
+      if (code === 45 || code === 48) return { icon: "🌫️", text: "霧" };
+      if (code >= 51 && code <= 57) return { icon: "🌦️", text: "霧雨" };
+      if (code >= 61 && code <= 67) return { icon: "🌧️", text: "雨" };
+      if (code >= 71 && code <= 77) return { icon: "❄️", text: "雪" };
+      if (code >= 80 && code <= 82) return { icon: "🌧️", text: "にわか雨" };
+      if (code >= 85 && code <= 86) return { icon: "🌨️", text: "にわか雪" };
+      if (code >= 95) return { icon: "⛈️", text: "雷雨" };
+      return { icon: "🌡️", text: "天気" };
+    }
 
+    async function fetchAndRenderWeather() {
+      const area = (localStorage.getItem(WEATHER_KEY) || "浦安市").trim();
+      const input = document.getElementById("input-weather-area");
+      const box = document.getElementById("weather-display");
       input.value = area;
 
-      if (!area) {
-        summary.textContent = "下の「⚙️ 地域を設定する」から市区町村などを登録してください。";
-        btn.href = "https://www.google.com/search?q=" + encodeURIComponent("今日の天気 気温");
-        details.open = true;
-        return;
-      }
+      box.innerHTML = `
+        <div class="weather-top">
+          <div>
+            <div class="weather-desc">${escapeHtml(area)} の1日の天気を取得中...</div>
+            <div class="weather-sub">少々お待ちください</div>
+          </div>
+          <button class="btn-outline" id="btn-refresh-weather" type="button">更新</button>
+        </div>
+      `;
+      document.getElementById("btn-refresh-weather").addEventListener("click", fetchAndRenderWeather);
 
-      summary.textContent = `登録中の地域：${area}`;
-      btn.href = "https://www.google.com/search?q=" + encodeURIComponent(`${area} 今日の天気 気温`);
+      try {
+        const geoRes = await fetch(
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(area)}&count=1&language=ja&format=json`
+        );
+        const geoData = await geoRes.json();
+        if (!geoData.results || geoData.results.length === 0) {
+          throw new Error("地域が見つかりませんでした");
+        }
+        const loc = geoData.results[0];
+
+        const wRes = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,weather_code&timezone=Asia%2FTokyo&forecast_days=1`
+        );
+        const wData = await wRes.json();
+        const dInfo = weatherCodeToInfo(wData.daily.weather_code[0]);
+        const tMax = Math.round(wData.daily.temperature_2m_max[0]);
+        const tMin = Math.round(wData.daily.temperature_2m_min[0]);
+        const pop = wData.daily.precipitation_probability_max[0];
+
+        const targetHours = [0, 3, 6, 9, 12, 15, 18, 21];
+        const hourlyHtml = targetHours.map(h => {
+          const code = wData.hourly.weather_code[h];
+          const temp = Math.round(wData.hourly.temperature_2m[h]);
+          const hInfo = weatherCodeToInfo(code);
+          return `
+            <div class="weather-hour-item">
+              <div class="wh-time">${h}:00</div>
+              <div class="wh-icon">${hInfo.icon}</div>
+              <div class="wh-temp">${temp}℃</div>
+            </div>
+          `;
+        }).join("");
+
+        box.innerHTML = `
+          <div class="weather-top">
+            <div class="weather-main">
+              <div class="weather-icon">${dInfo.icon}</div>
+              <div>
+                <div class="weather-desc">${escapeHtml(loc.name)}・${dInfo.text}</div>
+                <div class="weather-sub">最高 ${tMax}℃ ／ 最低 ${tMin}℃ ／ 降水 ${pop}%</div>
+              </div>
+            </div>
+            <button class="btn-outline" id="btn-refresh-weather" type="button">更新</button>
+          </div>
+          <div class="weather-hourly">${hourlyHtml}</div>
+        `;
+        document.getElementById("btn-refresh-weather").addEventListener("click", fetchAndRenderWeather);
+      } catch (e) {
+        box.innerHTML = `
+          <div class="weather-top">
+            <div>
+              <div class="weather-desc" style="color:#c62828;">取得できませんでした</div>
+              <div class="weather-sub">地域名（例：浦安市、東京）を確認してください</div>
+            </div>
+            <button class="btn-outline" id="btn-refresh-weather" type="button">更新</button>
+          </div>
+        `;
+        document.getElementById("btn-refresh-weather").addEventListener("click", fetchAndRenderWeather);
+      }
     }
+
     document.getElementById("btn-save-weather").addEventListener("click", () => {
       const val = document.getElementById("input-weather-area").value.trim();
+      if (!val) return;
       localStorage.setItem(WEATHER_KEY, val);
-      updateWeatherUI();
       document.getElementById("weather-settings").open = false;
+      fetchAndRenderWeather();
     });
 
     function updateBusstopUI() {
@@ -947,7 +971,7 @@
     }
 
     renderAll();
-    updateWeatherUI();
+    fetchAndRenderWeather();
     updateBusstopUI();
   </script>
 </body>
