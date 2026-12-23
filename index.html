@@ -194,6 +194,17 @@
     }
     .done { text-decoration: line-through; color: #888; }
 
+    .memo-time-badge {
+      display: inline-block;
+      background: #e0f2f1;
+      color: #00695c;
+      font-size: 0.82rem;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+
     .btn-route {
       display: block;
       text-align: center;
@@ -276,7 +287,7 @@
     </div>
 
     <button class="btn-notify" id="btn-notify" type="button">
-      🔔 通知をオンにする（薬・起床・ゴミ）
+      🔔 通知をオンにする（メモ・薬・起床・ゴミ）
     </button>
 
     <div class="card card-summary">
@@ -335,11 +346,13 @@
       </button>
     </div>
 
+    <!-- 今日のちょっとメモ（時間・通知対応） -->
     <div class="card">
       <h2>📝 今日のちょっとメモ</h2>
-      <p class="muted">手帳に書くほどでもない用事（例：クリーニング、郵便局）</p>
+      <p class="muted">時間を指定すると、アプリを開いている間に通知と音でお知らせします（時間は空欄でもOK）。</p>
       <div id="memo-list"></div>
       <div class="row" style="margin-top: 10px;">
+        <input type="time" id="memo-time" style="width: 118px; flex: 0 0 118px;" title="通知する時間（任意）">
         <input type="text" id="memo-input" placeholder="例：郵便局に行く">
         <button class="btn" id="memo-add" type="button">追加</button>
       </div>
@@ -449,7 +462,7 @@
         lastDate: getTodayStr(),
         outing: defaultOuting(),
         shop: [],
-        memos: [{ id: 1, text: "牛乳と卵を買う", done: false }],
+        memos: [{ id: 1, text: "牛乳と卵を買う", time: "", done: false, notifiedDate: "" }],
         meds: [
           { id: 1, time: "08:00", name: "食後のくすり（朝）", done: false },
           { id: 2, time: "19:00", name: "食後のくすり（夜）", done: false }
@@ -478,6 +491,7 @@
       if (!data.daily) data.daily = defaultData().daily;
       if (!Array.isArray(data.outing)) data.outing = defaultOuting();
       if (!Array.isArray(data.shop)) data.shop = [];
+      if (!Array.isArray(data.memos)) data.memos = [];
 
       const today = getTodayStr();
       if (data.lastDate !== today) {
@@ -511,21 +525,41 @@
     }
 
     function checkAlarm() {
-      if (!state.daily.alarmOn || !state.daily.wakeTime) return;
       const now = new Date();
       const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       const today = getTodayStr();
-      if (hhmm === state.daily.wakeTime && state.daily.lastAlarmDate !== today) {
-        state.daily.lastAlarmDate = today;
-        saveData(state);
-        playAlarmSound();
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("⏰ おはようございます！起床時間です", {
-            body: `${state.daily.wakeTime} ${state.daily.wakeMemo || ""}`
-          });
+
+      // 起床アラーム
+      if (state.daily.alarmOn && state.daily.wakeTime) {
+        if (hhmm === state.daily.wakeTime && state.daily.lastAlarmDate !== today) {
+          state.daily.lastAlarmDate = today;
+          saveData(state);
+          playAlarmSound();
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("⏰ おはようございます！起床時間です", {
+              body: `${state.daily.wakeTime} ${state.daily.wakeMemo || ""}`
+            });
+          }
+          alert(`⏰ おはようございます！\n${state.daily.wakeTime} ${state.daily.wakeMemo || ""}`);
         }
-        alert(`⏰ おはようございます！\n${state.daily.wakeTime} ${state.daily.wakeMemo || ""}`);
       }
+
+      // 今日のちょっとメモの時刻通知
+      let memoChanged = false;
+      (state.memos || []).forEach(m => {
+        if (!m.done && m.time && m.time === hhmm && m.notifiedDate !== today) {
+          m.notifiedDate = today;
+          memoChanged = true;
+          playAlarmSound();
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(`📝 メモの時間です（${m.time}）`, {
+              body: m.text
+            });
+          }
+          alert(`📝 メモの時間です（${m.time}）\n${m.text}`);
+        }
+      });
+      if (memoChanged) saveData(state);
     }
 
     function updateClock() {
@@ -595,7 +629,8 @@
       }
 
       state.memos.filter(m => !m.done).forEach(m => {
-        items.push(`📝 ${m.text}`);
+        const timePrefix = m.time ? `${m.time} ` : "";
+        items.push(`📝 ${timePrefix}${m.text}`);
       });
 
       if (items.length === 0) {
@@ -679,6 +714,7 @@
       saveData(state); renderAll();
     });
 
+    // 今日のちょっとメモ
     function renderMemos() {
       const el = document.getElementById("memo-list");
       if (state.memos.length === 0) {
@@ -689,7 +725,7 @@
         <div class="list-item">
           <label class="list-label ${m.done ? "done" : ""}">
             <input type="checkbox" ${m.done ? "checked" : ""} onchange="toggleMemo(${m.id})">
-            <span>${escapeHtml(m.text)}</span>
+            <span>${m.time ? `<span class="memo-time-badge">🔔 ${escapeHtml(m.time)}</span>` : ""}${escapeHtml(m.text)}</span>
           </label>
           <button class="btn-outline" type="button" onclick="deleteMemo(${m.id})">消す</button>
         </div>
@@ -705,11 +741,14 @@
       saveData(state); renderAll();
     };
     document.getElementById("memo-add").addEventListener("click", () => {
+      const timeInput = document.getElementById("memo-time");
       const input = document.getElementById("memo-input");
       const val = input.value.trim();
+      const time = timeInput.value || "";
       if (!val) return;
-      state.memos.push({ id: Date.now(), text: val, done: false });
+      state.memos.push({ id: Date.now(), text: val, time, done: false, notifiedDate: "" });
       input.value = "";
+      timeInput.value = "";
       saveData(state); renderAll();
     });
 
