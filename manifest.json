@@ -1,11 +1,8 @@
 {
-  "id": "/mainichi/",
-  "name": "今日のくらし一覧",
-  "short_name": "くらし一覧",
-  "start_url": "/mainichi/index.html",
-  "scope": "/mainichi/",
+  "name": "Daily Check",
+  "short_name": "Daily Check",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f7f6",
-  "theme_color": "#00796b",
-  "lang": "ja"
+  "theme_color": "#00796b"
 }
