@@ -8,13 +8,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Daily Check">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
   <style>
     :root {
-      --bg: #f4f7f6;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1a1a1a;
-      --muted: #555555;
+      --text: #1e293b;
+      --muted: #64748b;
       --primary: #00796b;
       --accent: #e65100;
       --danger: #c62828;
@@ -47,7 +47,7 @@
       align-items: baseline;
       margin-bottom: 14px;
     }
-    .date-text { font-size: 1.05rem; font-weight: bold; color: #333; }
+    .date-text { font-size: 1.05rem; font-weight: bold; color: #334155; }
     .clock-text { font-size: 1.4rem; font-weight: bold; color: var(--primary); }
 
     .btn-notify {
@@ -65,26 +65,106 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
+      border-left: 6px solid var(--border);
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    }
-    .card-summary {
-      background: #fff9e6;
-      border: 2px solid #f0c36d;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
     .card h2 {
       margin: 0 0 10px;
       font-size: 1.06rem;
-      color: var(--primary);
+      color: var(--text);
+    }
+
+    /* 項目ごとの色分けテーマ */
+    .card-summary {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left-color: #d97706;
     }
     .card-summary h2 { color: #b45309; }
+
+    .card-weather {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+      border-left-color: #0284c7;
+    }
+    .card-weather h2 { color: #0369a1; }
+
+    .card-memo {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+      border-left-color: #7c3aed;
+    }
+    .card-memo h2 { color: #6d28d9; }
+    .card-memo .btn { background: #7c3aed; }
+    .card-memo .list-label input[type="checkbox"] { accent-color: #7c3aed; }
+
+    .card-shop {
+      background: #fff7ed;
+      border-color: #fed7aa;
+      border-left-color: #ea580c;
+    }
+    .card-shop h2 { color: #c2410c; }
+    .card-shop .btn { background: #ea580c; }
+    .card-shop .list-label input[type="checkbox"] { accent-color: #ea580c; }
+
+    .card-med {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      border-left-color: #e11d48;
+    }
+    .card-med h2 { color: #be123c; }
+    .card-med .btn { background: #e11d48; }
+    .card-med summary { color: #be123c; }
+    .card-med .list-label input[type="checkbox"] { accent-color: #e11d48; }
+
+    .card-meal {
+      background: #fefce8;
+      border-color: #fef08a;
+      border-left-color: #ca8a04;
+    }
+    .card-meal h2 { color: #a16207; }
+    .card-meal .btn { background: #ca8a04; }
+
+    .card-trash {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      border-left-color: #475569;
+    }
+    .card-trash h2 { color: #334155; }
+    .card-trash .btn { background: #475569; }
+    .card-trash summary { color: #334155; }
+
+    .card-outing {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+      border-left-color: #0d9488;
+    }
+    .card-outing h2 { color: #0f766e; }
+    .card-outing .btn { background: #0d9488; }
+    .card-outing summary { color: #0f766e; }
+    .card-outing .list-label input[type="checkbox"] { accent-color: #0d9488; }
+
+    .card-bus {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      border-left-color: #2563eb;
+    }
+    .card-bus h2 { color: #1d4ed8; }
+    .card-bus .btn { background: #2563eb; }
+    .card-bus summary { color: #1d4ed8; }
+
     .muted { font-size: 0.86rem; color: var(--muted); margin: 0 0 10px; }
 
+    /* まとめ欄（改行ズレ対策済み） */
     .summary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
       background: #fff;
-      border-left: 5px solid var(--accent);
+      border-left: 4px solid #f59e0b;
       border-radius: 6px;
       padding: 10px 12px;
       margin-bottom: 8px;
@@ -92,10 +172,18 @@
       font-size: 0.96rem;
     }
     .summary-item:last-child { margin-bottom: 0; }
+    .summary-icon { flex: 0 0 auto; line-height: 1.4; }
+    .summary-body { flex: 1; min-width: 0; line-height: 1.45; }
+    .summary-subline {
+      font-weight: normal;
+      font-size: 0.92rem;
+      margin-top: 2px;
+      color: #334155;
+    }
 
     .weather-box {
-      background: #e1f5fe;
-      border: 1px solid #81d4fa;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid #bae6fd;
       border-radius: 10px;
       padding: 14px;
     }
@@ -112,8 +200,8 @@
       gap: 10px;
     }
     .weather-icon { font-size: 2.2rem; line-height: 1; }
-    .weather-desc { font-size: 1rem; font-weight: bold; color: #01579b; }
-    .weather-sub { font-size: 0.84rem; color: #333; margin-top: 2px; }
+    .weather-desc { font-size: 1.05rem; font-weight: bold; color: #0369a1; }
+    .weather-sub { font-size: 0.86rem; color: #334155; margin-top: 2px; }
 
     .weather-hourly {
       display: flex;
@@ -124,15 +212,15 @@
     }
     .weather-hour-item {
       flex: 0 0 64px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid #b3e5fc;
+      background: #fff;
+      border: 1px solid #bae6fd;
       border-radius: 8px;
       padding: 6px 4px;
       text-align: center;
     }
-    .wh-time { font-size: 0.78rem; color: #0277bd; font-weight: bold; }
+    .wh-time { font-size: 0.78rem; color: #0284c7; font-weight: bold; }
     .wh-icon { font-size: 1.35rem; margin: 2px 0; line-height: 1.2; }
-    .wh-temp { font-size: 0.88rem; font-weight: bold; color: #1a1a1a; }
+    .wh-temp { font-size: 0.88rem; font-weight: bold; color: #1e293b; }
 
     .row {
       display: flex;
@@ -143,7 +231,7 @@
     input[type="text"], input[type="time"], input[type="date"], select {
       width: 100%;
       padding: 10px;
-      border: 1px solid #ccc;
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 0.96rem;
       background: #fff;
@@ -162,7 +250,7 @@
     .btn-outline {
       background: #fff;
       color: var(--text);
-      border: 1px solid #ccc;
+      border: 1px solid #cbd5e1;
       border-radius: 6px;
       padding: 6px 10px;
       font-size: 0.85rem;
@@ -183,7 +271,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 0;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     }
     .list-item:last-child { border-bottom: none; }
     .list-label {
@@ -199,12 +287,12 @@
       height: 22px;
       accent-color: var(--primary);
     }
-    .done { text-decoration: line-through; color: #888; }
+    .done { text-decoration: line-through; color: #94a3b8; }
 
     .memo-time-badge {
       display: inline-block;
-      background: #e0f2f1;
-      color: #00695c;
+      background: #ede9fe;
+      color: #6d28d9;
       font-size: 0.82rem;
       font-weight: bold;
       padding: 2px 6px;
@@ -222,7 +310,7 @@
       font-weight: bold;
       font-size: 0.96rem;
     }
-    .btn-google { background: #1976d2; }
+    .btn-google { background: #2563eb; }
 
     .recipe-links {
       display: flex;
@@ -246,8 +334,8 @@
     .btn-recipe-yt { background: #c62828; }
 
     details {
-      background: #f9fbfa;
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(0, 0, 0, 0.1);
       border-radius: 8px;
       padding: 10px;
       margin-top: 10px;
@@ -256,13 +344,13 @@
       cursor: pointer;
       font-weight: bold;
       font-size: 0.92rem;
-      color: var(--primary);
+      color: #0369a1;
     }
     .field-label {
       display: block;
       font-size: 0.88rem;
       font-weight: bold;
-      color: #333;
+      color: #334155;
       margin-top: 10px;
     }
     .field-label input {
@@ -290,7 +378,7 @@
     </div>
 
     <!-- b. 今日の天気 -->
-    <div class="card">
+    <div class="card card-weather">
       <h2>☀️ 今日の天気</h2>
       <div class="weather-box" id="weather-display">
         <div class="weather-top">
@@ -307,14 +395,14 @@
           地域名（市区町村など）
           <input id="input-weather-area" type="text" placeholder="例：浦安市">
         </label>
-        <button class="btn" id="btn-save-weather" type="button" style="width: 100%; margin-top: 12px;">
+        <button class="btn" id="btn-save-weather" type="button" style="width: 100%; margin-top: 12px; background: #0284c7;">
           この地域を保存して表示する
         </button>
       </details>
     </div>
 
     <!-- i. ちょっとメモ -->
-    <div class="card">
+    <div class="card card-memo">
       <h2>📝 ちょっとメモ</h2>
       <p class="muted">時間を指定すると、アプリを開いている間に通知と音でお知らせします（時間は空欄でもOK）。</p>
       <div id="memo-list"></div>
@@ -326,7 +414,7 @@
     </div>
 
     <!-- h. 買い物リスト -->
-    <div class="card">
+    <div class="card card-shop">
       <h2>🛒 買い物リスト</h2>
       <div id="shop-list"></div>
       <div class="row" style="margin-top: 10px;">
@@ -339,7 +427,7 @@
     </div>
 
     <!-- f. 飲み薬 -->
-    <div class="card">
+    <div class="card card-med">
       <h2>💊 飲み薬</h2>
       <div id="med-list"></div>
       <details>
@@ -353,7 +441,7 @@
     </div>
 
     <!-- g. 今日の献立（3行・昼食/夕食ラベルなし） -->
-    <div class="card">
+    <div class="card card-meal">
       <h2>🍽️ 今日の献立</h2>
       <input type="text" id="meal-1" placeholder="例：おにぎり、うどん">
       <div id="meal-1-links" class="recipe-links"></div>
@@ -370,7 +458,7 @@
     </div>
 
     <!-- c. 今日のゴミ出し -->
-    <div class="card">
+    <div class="card card-trash">
       <h2>🗑️ 今日のゴミ出し</h2>
       <div id="trash-display" style="font-size: 1rem; font-weight: bold;"></div>
       <details>
@@ -381,7 +469,7 @@
     </div>
 
     <!-- d. 出かける前チェック -->
-    <div class="card">
+    <div class="card card-outing">
       <h2>🚪 出かける前チェック</h2>
       <p class="muted">日付が変わるとチェックは自動でリセットされます。</p>
       <div id="outing-list"></div>
@@ -395,7 +483,7 @@
     </div>
 
     <!-- 最寄りバス停の時刻表 -->
-    <div class="card">
+    <div class="card card-bus">
       <h2>🚌 最寄りバス停の時刻表</h2>
       <p id="busstop-summary" class="muted">登録したバス停の最新時刻表をワンタップで開きます。</p>
       <a id="btn-bus-googlemap" class="btn-route btn-google" href="#" target="_blank" rel="noopener">
@@ -569,36 +657,68 @@
       renderOuting();
     }
 
-    // a. 今日やること
+    // a. 今日やること（飲み薬は1件ずつ改行して左揃え）
     function renderSummary() {
       const el = document.getElementById("summary-list");
-      const items = [];
+      const itemsHtml = [];
       const day = new Date().getDay();
       const todayTrash = state.trash[day] || "なし";
       if (todayTrash && todayTrash !== "休み" && todayTrash !== "なし") {
-        items.push(`🗑️ 今日は「${todayTrash}」の日`);
+        itemsHtml.push(`
+          <div class="summary-item">
+            <span class="summary-icon">🗑️</span>
+            <div class="summary-body">今日は「${escapeHtml(todayTrash)}」の日</div>
+          </div>
+        `);
       }
 
-      const pendingMeds = state.meds.filter(m => !m.done);
+      const pendingMeds = [...state.meds]
+        .filter(m => !m.done)
+        .sort((a, b) => a.time.localeCompare(b.time));
       if (pendingMeds.length > 0) {
-        const text = pendingMeds.map(m => `${m.time} ${m.name}`).join(" ／ ");
-        items.push(`💊 残りの飲み薬：${text}`);
+        const medLines = pendingMeds
+          .map(m => `<div class="summary-subline">${escapeHtml(m.time)} ${escapeHtml(m.name)}</div>`)
+          .join("");
+        itemsHtml.push(`
+          <div class="summary-item">
+            <span class="summary-icon">💊</span>
+            <div class="summary-body">
+              <div>残りの飲み薬</div>
+              ${medLines}
+            </div>
+          </div>
+        `);
       }
 
       const pendingShop = state.shop.filter(s => !s.done).length;
       if (pendingShop > 0) {
-        items.push(`🛒 買い物リスト：残り ${pendingShop} 件`);
+        itemsHtml.push(`
+          <div class="summary-item">
+            <span class="summary-icon">🛒</span>
+            <div class="summary-body">買い物リスト：残り ${pendingShop} 件</div>
+          </div>
+        `);
       }
 
       state.memos.filter(m => !m.done).forEach(m => {
-        const timePrefix = m.time ? `${m.time} ` : "";
-        items.push(`📝 ${timePrefix}${m.text}`);
+        const timePrefix = m.time ? `${escapeHtml(m.time)} ` : "";
+        itemsHtml.push(`
+          <div class="summary-item">
+            <span class="summary-icon">📝</span>
+            <div class="summary-body">${timePrefix}${escapeHtml(m.text)}</div>
+          </div>
+        `);
       });
 
-      if (items.length === 0) {
-        el.innerHTML = `<div class="summary-item" style="border-left-color:#2e7d32;">🎉 今日の予定はすべて完了しています！</div>`;
+      if (itemsHtml.length === 0) {
+        el.innerHTML = `
+          <div class="summary-item" style="border-left-color:#2e7d32;">
+            <span class="summary-icon">🎉</span>
+            <div class="summary-body">今日の予定はすべて完了しています！</div>
+          </div>
+        `;
       } else {
-        el.innerHTML = items.map(t => `<div class="summary-item">${escapeHtml(t)}</div>`).join("");
+        el.innerHTML = itemsHtml.join("");
       }
     }
 
@@ -816,7 +936,7 @@
       saveData(state); renderAll();
     });
 
-    // b. 今日の天気（1日の天気・気温をOpen-Meteoで直接表示）
+    // b. 今日の天気（地域名隣の天気表記を削除済み）
     function weatherCodeToInfo(code) {
       if (code === 0) return { icon: "☀️", text: "快晴" };
       if (code === 1) return { icon: "🌤️", text: "晴れ" };
@@ -863,7 +983,6 @@
           `https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,weather_code&timezone=Asia%2FTokyo&forecast_days=1`
         );
         const wData = await wRes.json();
-        const dInfo = weatherCodeToInfo(wData.daily.weather_code[0]);
         const tMax = Math.round(wData.daily.temperature_2m_max[0]);
         const tMin = Math.round(wData.daily.temperature_2m_min[0]);
         const pop = wData.daily.precipitation_probability_max[0];
@@ -885,9 +1004,8 @@
         box.innerHTML = `
           <div class="weather-top">
             <div class="weather-main">
-              <div class="weather-icon">${dInfo.icon}</div>
               <div>
-                <div class="weather-desc">${escapeHtml(loc.name)}・${dInfo.text}</div>
+                <div class="weather-desc">${escapeHtml(loc.name)}</div>
                 <div class="weather-sub">最高 ${tMax}℃ ／ 最低 ${tMin}℃ ／ 降水 ${pop}%</div>
               </div>
             </div>
