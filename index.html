@@ -275,15 +275,15 @@
       🔔 通知をオンにする（メモ・薬・ゴミ）
     </button>
 
-    <!-- 1. まとめ -->
+    <!-- a. 今日やること -->
     <div class="card card-summary">
-      <h2>📌 今日やること（まとめ）</h2>
+      <h2>📌 今日やること</h2>
       <div id="summary-list"></div>
     </div>
 
-    <!-- 2. 朝のチェック：天気 -->
+    <!-- b. 今日の天気 -->
     <div class="card">
-      <h2>☀️ 今日の天気（1日）</h2>
+      <h2>☀️ 今日の天気</h2>
       <div class="weather-box" id="weather-display">
         <div class="weather-top">
           <div>
@@ -305,9 +305,65 @@
       </details>
     </div>
 
-    <!-- 3. 朝のゴミ出し -->
+    <!-- i. ちょっとメモ -->
     <div class="card">
-      <h2>🗑️ ゴミの日（今日・明日）</h2>
+      <h2>📝 ちょっとメモ</h2>
+      <p class="muted">時間を指定すると、アプリを開いている間に通知と音でお知らせします（時間は空欄でもOK）。</p>
+      <div id="memo-list"></div>
+      <div class="row" style="margin-top: 10px;">
+        <input type="time" id="memo-time" style="width: 118px; flex: 0 0 118px;" title="通知する時間（任意）">
+        <input type="text" id="memo-input" placeholder="例：郵便局に行く">
+        <button class="btn" id="memo-add" type="button">追加</button>
+      </div>
+    </div>
+
+    <!-- h. 買い物リスト -->
+    <div class="card">
+      <h2>🛒 買い物リスト</h2>
+      <div id="shop-list"></div>
+      <div class="row" style="margin-top: 10px;">
+        <input type="text" id="shop-input" placeholder="例：牛乳、卵、洗剤">
+        <button class="btn" id="shop-add" type="button">追加</button>
+      </div>
+      <button class="btn-outline" id="shop-clear-done" type="button" style="width: 100%; margin-top: 4px; padding: 9px;">
+        チェック済みをまとめて消す
+      </button>
+    </div>
+
+    <!-- f. 飲み薬 -->
+    <div class="card">
+      <h2>💊 飲み薬</h2>
+      <div id="med-list"></div>
+      <details>
+        <summary>⚙️ お薬を追加・管理する</summary>
+        <div class="row" style="margin-top: 10px;">
+          <input type="time" id="med-time" value="08:00" style="width: 130px;">
+          <input type="text" id="med-name" placeholder="例：食後のくすり（朝）">
+        </div>
+        <button class="btn" id="med-add" type="button" style="width: 100%;">お薬を追加</button>
+      </details>
+    </div>
+
+    <!-- g. 今日の献立（3行・昼食/夕食ラベルなし） -->
+    <div class="card">
+      <h2>🍽️ 今日の献立</h2>
+      <input type="text" id="meal-1" placeholder="例：おにぎり、うどん">
+      <div id="meal-1-links" class="recipe-links"></div>
+
+      <input type="text" id="meal-2" placeholder="例：焼き魚、みそ汁">
+      <div id="meal-2-links" class="recipe-links"></div>
+
+      <input type="text" id="meal-3" placeholder="例：カレー、サラダ">
+      <div id="meal-3-links" class="recipe-links"></div>
+
+      <button class="btn" id="meal-save" type="button" style="width: 100%; margin-top: 6px;">
+        今日の献立を保存する
+      </button>
+    </div>
+
+    <!-- c. 今日のゴミ出し -->
+    <div class="card">
+      <h2>🗑️ 今日のゴミ出し</h2>
       <div id="trash-display" style="font-size: 1rem; font-weight: bold;"></div>
       <details>
         <summary>⚙️ 曜日ごとのゴミを設定する</summary>
@@ -316,7 +372,7 @@
       </details>
     </div>
 
-    <!-- 4. 出かける前 -->
+    <!-- d. 出かける前チェック -->
     <div class="card">
       <h2>🚪 出かける前チェック</h2>
       <p class="muted">日付が変わるとチェックは自動でリセットされます。</p>
@@ -330,7 +386,7 @@
       </details>
     </div>
 
-    <!-- 5. 移動（バス） -->
+    <!-- 最寄りバス停の時刻表 -->
     <div class="card">
       <h2>🚌 最寄りバス停の時刻表</h2>
       <p id="busstop-summary" class="muted">登録したバス停の最新時刻表をワンタップで開きます。</p>
@@ -347,65 +403,6 @@
           このバス停を保存する
         </button>
       </details>
-    </div>
-
-    <!-- 6. 朝・夜のお薬 -->
-    <div class="card">
-      <h2>💊 今日のお薬</h2>
-      <div id="med-list"></div>
-      <details>
-        <summary>⚙️ お薬を追加・管理する</summary>
-        <div class="row" style="margin-top: 10px;">
-          <input type="time" id="med-time" value="08:00" style="width: 130px;">
-          <input type="text" id="med-name" placeholder="例：食後のくすり（朝）">
-        </div>
-        <button class="btn" id="med-add" type="button" style="width: 100%;">お薬を追加</button>
-      </details>
-    </div>
-
-    <!-- 7. 昼食・夕食 -->
-    <div class="card">
-      <h2>🍽️ 今日はこれが食べたい！</h2>
-      <label class="field-label" style="margin-top: 0;">
-        昼食
-        <input type="text" id="meal-lunch" placeholder="例：おにぎり、うどん">
-      </label>
-      <div id="lunch-recipe-links" class="recipe-links"></div>
-
-      <label class="field-label">
-        夕食
-        <input type="text" id="meal-dinner" placeholder="例：焼き魚、カレー">
-      </label>
-      <div id="dinner-recipe-links" class="recipe-links"></div>
-
-      <button class="btn" id="meal-save" type="button" style="width: 100%; margin-top: 6px;">
-        食べたいものを保存する
-      </button>
-    </div>
-
-    <!-- 8. 帰り道・買い出し -->
-    <div class="card">
-      <h2>🛒 お買い物リスト</h2>
-      <div id="shop-list"></div>
-      <div class="row" style="margin-top: 10px;">
-        <input type="text" id="shop-input" placeholder="例：牛乳、卵、洗剤">
-        <button class="btn" id="shop-add" type="button">追加</button>
-      </div>
-      <button class="btn-outline" id="shop-clear-done" type="button" style="width: 100%; margin-top: 4px; padding: 9px;">
-        チェック済みをまとめて消す
-      </button>
-    </div>
-
-    <!-- 9. 今日のちょっとメモ（時間・通知対応） -->
-    <div class="card">
-      <h2>📝 今日のちょっとメモ</h2>
-      <p class="muted">時間を指定すると、アプリを開いている間に通知と音でお知らせします（時間は空欄でもOK）。</p>
-      <div id="memo-list"></div>
-      <div class="row" style="margin-top: 10px;">
-        <input type="time" id="memo-time" style="width: 118px; flex: 0 0 118px;" title="通知する時間（任意）">
-        <input type="text" id="memo-input" placeholder="例：郵便局に行く">
-        <button class="btn" id="memo-add" type="button">追加</button>
-      </div>
     </div>
   </div>
 
@@ -448,7 +445,7 @@
           5: "資源ごみ",
           6: "休み"
         },
-        daily: { lunch: "", dinner: "" }
+        daily: { meal1: "", meal2: "", meal3: "" }
       };
     }
 
@@ -461,6 +458,11 @@
       }
       if (!data) data = defaultData();
       if (!data.daily) data.daily = defaultData().daily;
+      // 以前の昼食・夕食データがあれば引き継ぐ
+      if (data.daily.meal1 === undefined) data.daily.meal1 = data.daily.lunch || "";
+      if (data.daily.meal2 === undefined) data.daily.meal2 = data.daily.dinner || "";
+      if (data.daily.meal3 === undefined) data.daily.meal3 = "";
+
       if (!Array.isArray(data.outing)) data.outing = defaultOuting();
       if (!Array.isArray(data.shop)) data.shop = [];
       if (!Array.isArray(data.memos)) data.memos = [];
@@ -552,14 +554,15 @@
 
     function renderAll() {
       renderSummary();
-      renderTrash();
-      renderOuting();
+      renderMemos();
+      renderShop();
       renderMeds();
       renderDaily();
-      renderShop();
-      renderMemos();
+      renderTrash();
+      renderOuting();
     }
 
+    // a. 今日やること
     function renderSummary() {
       const el = document.getElementById("summary-list");
       const items = [];
@@ -572,12 +575,12 @@
       const pendingMeds = state.meds.filter(m => !m.done);
       if (pendingMeds.length > 0) {
         const text = pendingMeds.map(m => `${m.time} ${m.name}`).join(" ／ ");
-        items.push(`💊 残りのお薬：${text}`);
+        items.push(`💊 残りの飲み薬：${text}`);
       }
 
       const pendingShop = state.shop.filter(s => !s.done).length;
       if (pendingShop > 0) {
-        items.push(`🛒 お買い物リスト：残り ${pendingShop} 件`);
+        items.push(`🛒 買い物リスト：残り ${pendingShop} 件`);
       }
 
       state.memos.filter(m => !m.done).forEach(m => {
@@ -592,138 +595,45 @@
       }
     }
 
-    // ゴミの日
-    function renderTrash() {
-      const today = new Date().getDay();
-      const tomorrow = (today + 1) % 7;
-      document.getElementById("trash-display").innerHTML =
-        `今日（${DAYS[today]}）：${escapeHtml(state.trash[today] || "なし")}<br>明日（${DAYS[tomorrow]}）：${escapeHtml(state.trash[tomorrow] || "なし")}`;
-
-      const inputs = document.getElementById("trash-settings-inputs");
-      inputs.innerHTML = DAYS.map((d, i) => `
-        <div class="row">
-          <span style="width: 34px; font-weight: bold;">${d}曜</span>
-          <input type="text" id="trash-day-${i}" value="${escapeHtml(state.trash[i] || "")}" placeholder="例：燃やすごみ / 休み">
-        </div>
-      `).join("");
-    }
-    document.getElementById("trash-save").addEventListener("click", () => {
-      for (let i = 0; i < 7; i++) {
-        state.trash[i] = document.getElementById(`trash-day-${i}`).value.trim() || "休み";
-      }
-      saveData(state); renderAll();
-      alert("ゴミの日を保存しました。");
-    });
-
-    // 出かける前チェック
-    function renderOuting() {
-      const el = document.getElementById("outing-list");
-      if (state.outing.length === 0) {
-        el.innerHTML = `<p class="muted">チェック項目はありません。</p>`;
+    // i. ちょっとメモ
+    function renderMemos() {
+      const el = document.getElementById("memo-list");
+      if (state.memos.length === 0) {
+        el.innerHTML = `<p class="muted">メモはありません。</p>`;
         return;
       }
-      el.innerHTML = state.outing.map(o => `
-        <div class="list-item">
-          <label class="list-label ${o.done ? "done" : ""}">
-            <input type="checkbox" ${o.done ? "checked" : ""} onchange="toggleOuting(${o.id})">
-            <span>${escapeHtml(o.text)}</span>
-          </label>
-          <button class="btn-danger" type="button" onclick="deleteOuting(${o.id})">削除</button>
-        </div>
-      `).join("");
-    }
-    window.toggleOuting = (id) => {
-      const o = state.outing.find(x => x.id === id);
-      if (o) o.done = !o.done;
-      saveData(state); renderAll();
-    };
-    window.deleteOuting = (id) => {
-      state.outing = state.outing.filter(x => x.id !== id);
-      saveData(state); renderAll();
-    };
-    document.getElementById("outing-add").addEventListener("click", () => {
-      const input = document.getElementById("outing-input");
-      const val = input.value.trim();
-      if (!val) return;
-      state.outing.push({ id: Date.now(), text: val, done: false });
-      input.value = "";
-      saveData(state); renderAll();
-    });
-
-    // 今日のお薬
-    function renderMeds() {
-      const el = document.getElementById("med-list");
-      if (state.meds.length === 0) {
-        el.innerHTML = `<p class="muted">お薬は登録されていません。</p>`;
-        return;
-      }
-      const sorted = [...state.meds].sort((a, b) => a.time.localeCompare(b.time));
-      el.innerHTML = sorted.map(m => `
+      el.innerHTML = state.memos.map(m => `
         <div class="list-item">
           <label class="list-label ${m.done ? "done" : ""}">
-            <input type="checkbox" ${m.done ? "checked" : ""} onchange="toggleMed(${m.id})">
-            <span>${escapeHtml(m.time)} ${escapeHtml(m.name)}</span>
+            <input type="checkbox" ${m.done ? "checked" : ""} onchange="toggleMemo(${m.id})">
+            <span>${m.time ? `<span class="memo-time-badge">🔔 ${escapeHtml(m.time)}</span>` : ""}${escapeHtml(m.text)}</span>
           </label>
-          <button class="btn-danger" type="button" onclick="deleteMed(${m.id})">削除</button>
+          <button class="btn-outline" type="button" onclick="deleteMemo(${m.id})">消す</button>
         </div>
       `).join("");
     }
-    window.toggleMed = (id) => {
-      const m = state.meds.find(x => x.id === id);
+    window.toggleMemo = (id) => {
+      const m = state.memos.find(x => x.id === id);
       if (m) m.done = !m.done;
       saveData(state); renderAll();
     };
-    window.deleteMed = (id) => {
-      state.meds = state.meds.filter(x => x.id !== id);
+    window.deleteMemo = (id) => {
+      state.memos = state.memos.filter(x => x.id !== id);
       saveData(state); renderAll();
     };
-    document.getElementById("med-add").addEventListener("click", () => {
-      const time = document.getElementById("med-time").value || "08:00";
-      const nameInput = document.getElementById("med-name");
-      const name = nameInput.value.trim();
-      if (!name) return;
-      state.meds.push({ id: Date.now(), time, name, done: false });
-      nameInput.value = "";
+    document.getElementById("memo-add").addEventListener("click", () => {
+      const timeInput = document.getElementById("memo-time");
+      const input = document.getElementById("memo-input");
+      const val = input.value.trim();
+      const time = timeInput.value || "";
+      if (!val) return;
+      state.memos.push({ id: Date.now(), text: val, time, done: false, notifiedDate: "" });
+      input.value = "";
+      timeInput.value = "";
       saveData(state); renderAll();
     });
 
-    // 昼食・夕食
-    function renderRecipeLinks(containerId, menu) {
-      const el = document.getElementById(containerId);
-      const q = (menu || "").trim();
-      if (!q) {
-        el.innerHTML = "";
-        return;
-      }
-      const webUrl = "https://www.google.com/search?q=" + encodeURIComponent(q + " レシピ");
-      const ytUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " レシピ");
-      el.innerHTML = `
-        <a class="btn-recipe btn-recipe-web" href="${webUrl}" target="_blank" rel="noopener">📖 レシピを検索</a>
-        <a class="btn-recipe btn-recipe-yt" href="${ytUrl}" target="_blank" rel="noopener">▶️ 動画で見る</a>
-      `;
-    }
-
-    function renderDaily() {
-      document.getElementById("meal-lunch").value = state.daily.lunch || "";
-      document.getElementById("meal-dinner").value = state.daily.dinner || "";
-      renderRecipeLinks("lunch-recipe-links", state.daily.lunch);
-      renderRecipeLinks("dinner-recipe-links", state.daily.dinner);
-    }
-
-    document.getElementById("meal-save").addEventListener("click", () => {
-      state.daily.lunch = document.getElementById("meal-lunch").value.trim();
-      state.daily.dinner = document.getElementById("meal-dinner").value.trim();
-      saveData(state);
-      renderDaily();
-    });
-    document.getElementById("meal-lunch").addEventListener("input", (e) => {
-      renderRecipeLinks("lunch-recipe-links", e.target.value);
-    });
-    document.getElementById("meal-dinner").addEventListener("input", (e) => {
-      renderRecipeLinks("dinner-recipe-links", e.target.value);
-    });
-
-    // お買い物リスト
+    // h. 買い物リスト
     function renderShop() {
       const el = document.getElementById("shop-list");
       if (state.shop.length === 0) {
@@ -762,45 +672,144 @@
       saveData(state); renderAll();
     });
 
-    // 今日のちょっとメモ
-    function renderMemos() {
-      const el = document.getElementById("memo-list");
-      if (state.memos.length === 0) {
-        el.innerHTML = `<p class="muted">メモはありません。</p>`;
+    // f. 飲み薬
+    function renderMeds() {
+      const el = document.getElementById("med-list");
+      if (state.meds.length === 0) {
+        el.innerHTML = `<p class="muted">お薬は登録されていません。</p>`;
         return;
       }
-      el.innerHTML = state.memos.map(m => `
+      const sorted = [...state.meds].sort((a, b) => a.time.localeCompare(b.time));
+      el.innerHTML = sorted.map(m => `
         <div class="list-item">
           <label class="list-label ${m.done ? "done" : ""}">
-            <input type="checkbox" ${m.done ? "checked" : ""} onchange="toggleMemo(${m.id})">
-            <span>${m.time ? `<span class="memo-time-badge">🔔 ${escapeHtml(m.time)}</span>` : ""}${escapeHtml(m.text)}</span>
+            <input type="checkbox" ${m.done ? "checked" : ""} onchange="toggleMed(${m.id})">
+            <span>${escapeHtml(m.time)} ${escapeHtml(m.name)}</span>
           </label>
-          <button class="btn-outline" type="button" onclick="deleteMemo(${m.id})">消す</button>
+          <button class="btn-danger" type="button" onclick="deleteMed(${m.id})">削除</button>
         </div>
       `).join("");
     }
-    window.toggleMemo = (id) => {
-      const m = state.memos.find(x => x.id === id);
+    window.toggleMed = (id) => {
+      const m = state.meds.find(x => x.id === id);
       if (m) m.done = !m.done;
       saveData(state); renderAll();
     };
-    window.deleteMemo = (id) => {
-      state.memos = state.memos.filter(x => x.id !== id);
+    window.deleteMed = (id) => {
+      state.meds = state.meds.filter(x => x.id !== id);
       saveData(state); renderAll();
     };
-    document.getElementById("memo-add").addEventListener("click", () => {
-      const timeInput = document.getElementById("memo-time");
-      const input = document.getElementById("memo-input");
-      const val = input.value.trim();
-      const time = timeInput.value || "";
-      if (!val) return;
-      state.memos.push({ id: Date.now(), text: val, time, done: false, notifiedDate: "" });
-      input.value = "";
-      timeInput.value = "";
+    document.getElementById("med-add").addEventListener("click", () => {
+      const time = document.getElementById("med-time").value || "08:00";
+      const nameInput = document.getElementById("med-name");
+      const name = nameInput.value.trim();
+      if (!name) return;
+      state.meds.push({ id: Date.now(), time, name, done: false });
+      nameInput.value = "";
       saveData(state); renderAll();
     });
 
-    // 今日の天気（1日の天気・気温をOpen-Meteoで直接表示）
+    // g. 今日の献立（3行）
+    function renderRecipeLinks(containerId, menu) {
+      const el = document.getElementById(containerId);
+      const q = (menu || "").trim();
+      if (!q) {
+        el.innerHTML = "";
+        return;
+      }
+      const webUrl = "https://www.google.com/search?q=" + encodeURIComponent(q + " レシピ");
+      const ytUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " レシピ");
+      el.innerHTML = `
+        <a class="btn-recipe btn-recipe-web" href="${webUrl}" target="_blank" rel="noopener">📖 レシピを検索</a>
+        <a class="btn-recipe btn-recipe-yt" href="${ytUrl}" target="_blank" rel="noopener">▶️ 動画で見る</a>
+      `;
+    }
+
+    function renderDaily() {
+      document.getElementById("meal-1").value = state.daily.meal1 || "";
+      document.getElementById("meal-2").value = state.daily.meal2 || "";
+      document.getElementById("meal-3").value = state.daily.meal3 || "";
+      renderRecipeLinks("meal-1-links", state.daily.meal1);
+      renderRecipeLinks("meal-2-links", state.daily.meal2);
+      renderRecipeLinks("meal-3-links", state.daily.meal3);
+    }
+
+    document.getElementById("meal-save").addEventListener("click", () => {
+      state.daily.meal1 = document.getElementById("meal-1").value.trim();
+      state.daily.meal2 = document.getElementById("meal-2").value.trim();
+      state.daily.meal3 = document.getElementById("meal-3").value.trim();
+      saveData(state);
+      renderDaily();
+    });
+    document.getElementById("meal-1").addEventListener("input", (e) => {
+      renderRecipeLinks("meal-1-links", e.target.value);
+    });
+    document.getElementById("meal-2").addEventListener("input", (e) => {
+      renderRecipeLinks("meal-2-links", e.target.value);
+    });
+    document.getElementById("meal-3").addEventListener("input", (e) => {
+      renderRecipeLinks("meal-3-links", e.target.value);
+    });
+
+    // c. 今日のゴミ出し
+    function renderTrash() {
+      const today = new Date().getDay();
+      const tomorrow = (today + 1) % 7;
+      document.getElementById("trash-display").innerHTML =
+        `今日（${DAYS[today]}）：${escapeHtml(state.trash[today] || "なし")}<br>明日（${DAYS[tomorrow]}）：${escapeHtml(state.trash[tomorrow] || "なし")}`;
+
+      const inputs = document.getElementById("trash-settings-inputs");
+      inputs.innerHTML = DAYS.map((d, i) => `
+        <div class="row">
+          <span style="width: 34px; font-weight: bold;">${d}曜</span>
+          <input type="text" id="trash-day-${i}" value="${escapeHtml(state.trash[i] || "")}" placeholder="例：燃やすごみ / 休み">
+        </div>
+      `).join("");
+    }
+    document.getElementById("trash-save").addEventListener("click", () => {
+      for (let i = 0; i < 7; i++) {
+        state.trash[i] = document.getElementById(`trash-day-${i}`).value.trim() || "休み";
+      }
+      saveData(state); renderAll();
+      alert("ゴミの日を保存しました。");
+    });
+
+    // d. 出かける前チェック
+    function renderOuting() {
+      const el = document.getElementById("outing-list");
+      if (state.outing.length === 0) {
+        el.innerHTML = `<p class="muted">チェック項目はありません。</p>`;
+        return;
+      }
+      el.innerHTML = state.outing.map(o => `
+        <div class="list-item">
+          <label class="list-label ${o.done ? "done" : ""}">
+            <input type="checkbox" ${o.done ? "checked" : ""} onchange="toggleOuting(${o.id})">
+            <span>${escapeHtml(o.text)}</span>
+          </label>
+          <button class="btn-danger" type="button" onclick="deleteOuting(${o.id})">削除</button>
+        </div>
+      `).join("");
+    }
+    window.toggleOuting = (id) => {
+      const o = state.outing.find(x => x.id === id);
+      if (o) o.done = !o.done;
+      saveData(state); renderAll();
+    };
+    window.deleteOuting = (id) => {
+      state.outing = state.outing.filter(x => x.id !== id);
+      saveData(state); renderAll();
+    };
+    document.getElementById("outing-add").addEventListener("click", () => {
+      const input = document.getElementById("outing-input");
+      const val = input.value.trim();
+      if (!val) return;
+      state.outing.push({ id: Date.now(), text: val, done: false });
+      input.value = "";
+      saveData(state); renderAll();
+    });
+
+    // b. 今日の天気（1日の天気・気温をOpen-Meteoで直接表示）
     function weatherCodeToInfo(code) {
       if (code === 0) return { icon: "☀️", text: "快晴" };
       if (code === 1) return { icon: "🌤️", text: "晴れ" };
